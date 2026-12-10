@@ -1,6 +1,6 @@
 # Resource-Constrained MLOps: A CPU-Only Architecture for Abstractive Summarization of Long-Document Academic Literature
 
-[![CI/CD Pipeline](https://github.com/adarsh/MLOps/actions/workflows/deploy.yml/badge.svg)](https://github.com/adarsh/MLOps/actions/workflows/deploy.yml)
+[![CI/CD Pipeline](https://github.com/adarshraja29/MLOps/actions/workflows/deploy.yml/badge.svg)](https://github.com/adarshraja29/MLOps/actions/workflows/deploy.yml)
 [![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-3100/)
 [![PyTorch CPU](https://img.shields.io/badge/PyTorch-2.2%20(CPU--Only)-EE4C2C.svg)](https://pytorch.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688.svg)](https://fastapi.tiangolo.com/)
@@ -47,7 +47,7 @@ This platform guarantees **container stability under a strict 4.0 GB physical RA
                  ▼                                                   ▼
       ┌─────────────────────┐                             ┌─────────────────────┐
       │  SQLite Zero-Compute│                             │ Prometheus Telemetry│
-      │   Composite Cache   │                             │   /metrics Endpoint │
+      │   Composite Cache   │                             │   /metrics (8000)   │
       └─────────────────────┘                             └─────────────────────┘
                  │ (Cache Miss)
                  ▼
