@@ -126,8 +126,8 @@ class ModelService:
 
                 logger.info("Loading SciBERT Tokenizer: %s", self.settings.SCIBERT_MODEL_NAME)
                 self.scibert_tokenizer = AutoTokenizer.from_pretrained(
-                    self.settings.SCIBERT_MODEL_NAME,
-                    use_fast=True,
+                "allenai/scibert_scivocab_uncased",
+                use_fast=False
                 )
 
                 logger.info("Loading LongT5 Tokenizer: %s", self.settings.LONGT5_MODEL_NAME)

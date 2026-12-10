@@ -272,11 +272,44 @@ def compute_rouge_scores(reference: str, hypothesis: str) -> Dict[str, Any]:
             },
         }
     except Exception:
-        # Fallback empty metrics on any unexpected computation failure
+        # Pure-Python ROUGE fallback when rouge_score/nltk/pandas is unavailable
+        ref_tokens = re.findall(r"\b\w+\b", reference.lower())
+        hyp_tokens = re.findall(r"\b\w+\b", hypothesis.lower())
+
+        def _prf(overlap: int, pred_len: int, ref_len: int) -> Dict[str, float]:
+            p = overlap / pred_len if pred_len > 0 else 0.0
+            r = overlap / ref_len if ref_len > 0 else 0.0
+            f = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
+            return {"precision": round(p, 4), "recall": round(r, 4), "fmeasure": round(f, 4)}
+
+        from collections import Counter
+
+        ref_1 = Counter(ref_tokens)
+        hyp_1 = Counter(hyp_tokens)
+        overlap_1 = sum((ref_1 & hyp_1).values())
+
+        ref_2 = Counter(zip(ref_tokens, ref_tokens[1:]))
+        hyp_2 = Counter(zip(hyp_tokens, hyp_tokens[1:]))
+        overlap_2 = sum((ref_2 & hyp_2).values())
+
+        # LCS length for ROUGE-L
+        m, n = len(ref_tokens), len(hyp_tokens)
+        dp = [0] * (n + 1)
+        for i in range(1, m + 1):
+            prev = 0
+            for j in range(1, n + 1):
+                temp = dp[j]
+                if ref_tokens[i - 1] == hyp_tokens[j - 1]:
+                    dp[j] = prev + 1
+                elif dp[j - 1] > dp[j]:
+                    dp[j] = dp[j - 1]
+                prev = temp
+        lcs = dp[n]
+
         return {
-            "rouge1": {"precision": 0.0, "recall": 0.0, "fmeasure": 0.0},
-            "rouge2": {"precision": 0.0, "recall": 0.0, "fmeasure": 0.0},
-            "rougeL": {"precision": 0.0, "recall": 0.0, "fmeasure": 0.0},
+            "rouge1": _prf(overlap_1, len(hyp_tokens), len(ref_tokens)),
+            "rouge2": _prf(overlap_2, max(0, len(hyp_tokens) - 1), max(0, len(ref_tokens) - 1)),
+            "rougeL": _prf(lcs, len(hyp_tokens), len(ref_tokens)),
         }
 
 
